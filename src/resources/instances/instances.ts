@@ -213,15 +213,19 @@ export class Instances extends APIResource {
   }
 
   /**
-   * Stop instance (graceful shutdown)
+   * Stop instance (graceful shutdown, or forced power-off)
    *
    * @example
    * ```ts
    * const instance = await client.instances.stop('id');
    * ```
    */
-  stop(id: string, options?: RequestOptions): APIPromise<Instance> {
-    return this._client.post(path`/instances/${id}/stop`, options);
+  stop(
+    id: string,
+    body: InstanceStopParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<Instance> {
+    return this._client.post(path`/instances/${id}/stop`, { body, ...options });
   }
 
   /**
@@ -1368,6 +1372,15 @@ export interface InstanceUpdateParams {
   health_check?: HealthCheck;
 
   /**
+   * Network bandwidth limits to update. Omitted fields keep their current value, and
+   * values must be greater than zero. Running, initializing and paused instances are
+   * reshaped immediately; stopped and standby instances apply the new limits on
+   * their next start or restore. Other states return 409, as does an increase the
+   * host's network capacity can't admit.
+   */
+  network?: InstanceUpdateParams.Network;
+
+  /**
    * Whole-instance restart supervision policy.
    */
   restart_policy?: RestartPolicy;
@@ -1377,6 +1390,27 @@ export interface InstanceUpdateParams {
    * "0s" to disable automatic expiration. Mutually exclusive with expires_at.
    */
   ttl?: string;
+}
+
+export namespace InstanceUpdateParams {
+  /**
+   * Network bandwidth limits to update. Omitted fields keep their current value, and
+   * values must be greater than zero. Running, initializing and paused instances are
+   * reshaped immediately; stopped and standby instances apply the new limits on
+   * their next start or restore. Other states return 409, as does an increase the
+   * host's network capacity can't admit.
+   */
+  export interface Network {
+    /**
+     * Download bandwidth limit (external→VM, e.g., "1Gbps", "125MB/s").
+     */
+    bandwidth_download?: string;
+
+    /**
+     * Upload bandwidth limit (VM→external, e.g., "1Gbps", "125MB/s").
+     */
+    bandwidth_upload?: string;
+  }
 }
 
 export interface InstanceListParams {
@@ -1480,6 +1514,16 @@ export interface InstanceStatParams {
   follow_links?: boolean;
 }
 
+export interface InstanceStopParams {
+  /**
+   * Power the VM off without asking the guest to shut down. Use when the guest state
+   * will be discarded, for example before restoring a snapshot. A forced stop of a
+   * macOS guest is never graceful, so it cannot be used for a stopped snapshot or
+   * fork until the guest is booted and stopped gracefully again.
+   */
+  force?: boolean;
+}
+
 export interface InstanceWaitParams {
   /**
    * Target state to wait for
@@ -1530,6 +1574,7 @@ export declare namespace Instances {
     type InstanceStandbyParams as InstanceStandbyParams,
     type InstanceStartParams as InstanceStartParams,
     type InstanceStatParams as InstanceStatParams,
+    type InstanceStopParams as InstanceStopParams,
     type InstanceWaitParams as InstanceWaitParams,
   };
 
