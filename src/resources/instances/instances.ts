@@ -253,7 +253,8 @@ export class Instances extends APIResource {
  */
 export interface AutoStandbyPolicy {
   /**
-   * Whether automatic standby is enabled for this instance.
+   * Whether automatic standby is enabled for this instance. A policy created without
+   * it is disabled.
    */
   enabled?: boolean;
 
@@ -1347,8 +1348,9 @@ export namespace InstanceCreateParams {
 
 export interface InstanceUpdateParams {
   /**
-   * Linux-only automatic standby policy based on active inbound TCP connections
-   * observed from the host conntrack table.
+   * Fields to change on the auto-standby policy. Omitted fields keep their current
+   * value, and an empty list clears that list. A disabled policy keeps its idle
+   * timeout and ignore lists, so re-enabling it only needs `enabled: true`.
    */
   auto_standby?: AutoStandbyPolicy;
 
