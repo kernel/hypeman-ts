@@ -79,6 +79,11 @@ export interface CapabilitiesHost {
    * Host operating system
    */
   os: string;
+
+  /**
+   * Whitespace-normalized CPU model when reported by the host
+   */
+  cpu_model?: string;
 }
 
 export interface CapabilitiesImages {
